@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jackpot Card Configurator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a22;
+    --surface2: #22222e;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f4;
+    --text2: #8888a0;
+    --text3: #55556a;
+    --accent: #7c6af7;
+    --accent2: #a99ff8;
+    --success: #2dce6e;
+    --font: "DM Sans", sans-serif;
+    --mono: "DM Mono", monospace;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; padding: 2rem; font-size: 14px; line-height: 1.5; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: var(--text2); margin-bottom: 2rem; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+  .tab { font-family: var(--font); font-size: 13px; font-weight: 500; padding: 8px 16px; border: none; background: none; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.15s, border-color 0.15s; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent2); border-bottom-color: var(--accent); }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin-bottom: 10px; }
+  .controls { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1.5rem; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text2); }
+  select { font-family: var(--font); font-size: 13px; padding: 8px 12px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--surface2); color: var(--text); outline: none; transition: border-color 0.15s; min-width: 280px; cursor: pointer; }
+  select:focus { border-color: var(--accent); }
+  .layout { display: flex; gap: 2rem; flex-wrap: wrap; align-items: flex-start; }
+  .card-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .jackpot-card { width: 180px; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+  .card-top { padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .card-provider { font-size: 8px; font-weight: 700; letter-spacing: 0.1em; color: rgba(255,255,255,0.55); text-transform: uppercase; }
+  .card-title { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.9); letter-spacing: 0.02em; }
+  .card-img { width: 100%; height: 90px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.07); }
+  .card-img img { width: 100%; height: 90px; object-fit: contain; }
+  .card-img-placeholder { width: 100%; height: 90px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.25); font-size: 11px; }
+  .card-cta { background: rgba(0,0,0,0.3); color: rgba(255,255,255,0.75); font-size: 8px; font-weight: 700; letter-spacing: 0.1em; text-align: center; padding: 7px; text-transform: uppercase; }
+  .color-id-label { font-size: 11px; color: var(--text2); font-family: var(--mono); text-align: center; }
+  .gradient-bar { width: 100%; height: 36px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 1rem; }
+  .info-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .info-table td { padding: 5px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .info-table tr:last-child td { border-bottom: none; }
+  .info-table td:first-child { color: var(--text2); width: 100px; }
+  .info-table td:last-child { color: var(--text); font-family: var(--mono); font-size: 11px; word-break: break-all; }
+  .badge-new { display: inline-block; font-size: 9px; font-weight: 700; background: rgba(45,206,110,0.15); color: var(--success); padding: 1px 6px; border-radius: 20px; letter-spacing: 0.05em; font-family: var(--font); }
+  .all-section { margin-top: 2rem; }
+  .all-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-top: 1rem; }
+  .all-card-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+  .all-card-name { font-size: 10px; color: var(--text2); font-family: var(--mono); text-align: center; }
+  .palette-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .palette-table th { text-align: left; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); padding: 8px 10px; border-bottom: 1px solid var(--border2); }
+  .palette-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text); }
+  .palette-table tr:last-child td { border-bottom: none; }
+  .palette-table tr:hover td { background: var(--surface); }
+  .sw { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); vertical-align: middle; margin-right: 6px; }
+  .mono-text { font-family: var(--mono); font-size: 11px; color: var(--text2); }
+  .export-btn { font-family: var(--font); font-size: 12px; font-weight: 500; padding: 8px 16px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--surface2); color: var(--text); cursor: pointer; margin-top: 1rem; transition: border-color 0.15s; }
+  .export-btn:hover { border-color: var(--accent); }
+  .pane { display: none; }
+  .pane.active { display: block; }
+</style>
+</head>
+<body>
+
+<h1>Jackpot card configurator</h1>
+<p class="subtitle">Preview gradient cards · For config team use</p>
+
+<div class="tabs">
+  <button class="tab active" onclick="setTab('builder')" id="tab-builder">Card builder</button>
+  <button class="tab" onclick="setTab('palette')" id="tab-palette">Full palette</button>
+</div>
+
+<div class="pane active" id="pane-builder">
+  <div class="controls">
+    <p class="section-label">Select card</p>
+    <div class="field">
+      <label>Jackpot title</label>
+      <select id="cardSelect" onchange="onCardChange()"></select>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <p class="section-label">Preview</p>
+      <div class="card-wrap">
+        <div class="jackpot-card" id="previewCard"></div>
+        <div class="color-id-label" id="previewColorId"></div>
+      </div>
+    </div>
+    <div style="flex:1;min-width:220px">
+      <p class="section-label">Card info</p>
+      <div id="cardInfo"></div>
+    </div>
+  </div>
+
+  <div class="all-section">
+    <p class="section-label">All cards</p>
+    <div class="all-grid" id="allCardsGrid"></div>
+  </div>
+</div>
+
+<div class="pane" id="pane-palette">
+  <p class="section-label">Full colour palette</p>
+  <table class="palette-table">
+    <thead><tr><th>Colour ID</th><th>Gradient</th><th>Colour A</th><th>Colour B</th><th>Name</th><th>Jackpot / Provider</th></tr></thead>
+    <tbody id="paletteBody"></tbody>
+  </table>
+  <button class="export-btn" onclick="exportCSV()">&#8595; Export CSV</button>
+</div>
+
+<script>
+const CARDS = [
+  {colorId:'color_001',title:'CT Interactive',      provider:'CT Interactive',  c1:'#000E7A',c2:'#00B3FE',gradientName:'Azure',        img:'images/ct_interactive.png',         isNew:false},
+  {colorId:'color_002',title:'Bell Link',            provider:'EGT',             c1:'#7F0035',c2:'#FF0008',gradientName:'Cadmium Red',   img:'images/bell_link.png',              isNew:false},
+  {colorId:'color_003',title:'Clover Chance',        provider:'EGT',             c1:'#015836',c2:'#069A4E',gradientName:'Spanish Green', img:'images/clover_chance.png',          isNew:false},
+  {colorId:'color_004',title:'Synot',                provider:'Synot',           c1:'#6B1CA6',c2:'#D75FFF',gradientName:'Heliotrope',   img:'images/synot.png',                  isNew:false},
+  {colorId:'color_005',title:'Royal Jackpot',        provider:'TechBet',         c1:'#731DD8',c2:'#B481EE',gradientName:'Purple',        img:'images/royal_jackpot.png',          isNew:false},
+  {colorId:'color_005',title:'Fortuna Daily',        provider:'Fortuna',         c1:'#731DD8',c2:'#B481EE',gradientName:'Purple',        img:'images/fortuna_daily.png',          isNew:false},
+  {colorId:'color_006',title:'Diamond Mystery',      provider:'Greentube',       c1:'#6F1709',c2:'#E9720C',gradientName:'Christine',     img:'images/diamond_mystery.png',        isNew:false},
+  {colorId:'color_007',title:'Age of the Gods',      provider:'Playtech',        c1:'#1856DF',c2:'#0E8FA7',gradientName:'Zircon',        img:'images/age_of_gods.png',            isNew:false},
+  {colorId:'color_008',title:'Empire Treasures',     provider:'Playtech',        c1:'#57002C',c2:'#FF3E4B',gradientName:'Mulberry',      img:'images/empire_treasures.png',       isNew:false},
+  {colorId:'color_009',title:'Gladiator Jackpot',    provider:'Playtech',        c1:'#170F08',c2:'#87572C',gradientName:'Teak',          img:'images/gladiator_jackpot.png',      isNew:false},
+  {colorId:'color_010',title:'Joker Hot Reels',      provider:'Playtech',        c1:'#8F090F',c2:'#FF5007',gradientName:'Orange',        img:'images/joker_hot_reels.png',        isNew:false},
+  {colorId:'color_011',title:'Jackpot Cards',        provider:'Amusnet',         c1:'#003925',c2:'#00AF6A',gradientName:'Jade',          img:'images/jackpot_cards.png',          isNew:false},
+  {colorId:'color_012',title:'BF Games',             provider:'BF Games',        c1:'#003A43',c2:'#00E0BD',gradientName:'Turquoise',     img:'images/bf_games.png',               isNew:false},
+  {colorId:'color_013',title:'FAZI',                 provider:'FAZI',            c1:'#320164',c2:'#8A119A',gradientName:'Seoul Purple',  img:'images/fazi.png',                   isNew:false},
+  {colorId:'color_014',title:'Jackpot Play',         provider:'Pragmatic Play',  c1:'#282694',c2:'#564FEC',gradientName:'Blue Glow',     img:'images/jackpot_play.png',           isNew:false},
+  {colorId:'color_015',title:'Casimi Gaming',        provider:'Casimi Gaming',   c1:'#550135',c2:'#F60585',gradientName:'Bright Pink',   img:'images/casimi_gaming.png',          isNew:false},
+  {colorId:'color_016',title:'Casimi Gaming VIP',    provider:'Casimi Gaming',   c1:'#3F0700',c2:'#9E5000',gradientName:'Chelsea Gem',   img:'images/casimi_gaming.png',          isNew:false},
+  {colorId:'color_017',title:'Endorphina',           provider:'Endorphina',      c1:'#003E54',c2:'#19A1BD',gradientName:'Sydney',        img:'images/endorphina.png',             isNew:false},
+  {colorId:'color_018',title:'Diamond Tree',         provider:'Kajot',           c1:'#00156E',c2:'#8D51E7',gradientName:'Fantasia',      img:'images/diamond_tree.png',           isNew:false},
+  {colorId:'color_019',title:'Apollo Games',         provider:'Apollo Games',    c1:'#2A2A6A',c2:'#2DBECE',gradientName:'Scooter',       img:'images/apollo_games.png',           isNew:false},
+  {colorId:'color_020',title:'Adell',                provider:'Adell',           c1:'#1D002C',c2:'#DF72E0',gradientName:'Orchid',        img:'images/adell.png',                  isNew:false},
+  {colorId:'color_020',title:'Jackpot Adell',        provider:'Adell',           c1:'#1D002C',c2:'#DF72E0',gradientName:'Orchid',        img:'images/jackpot_adell.png',          isNew:false},
+  {colorId:'color_021',title:'Diamond Link',         provider:'Greentube',       c1:'#001520',c2:'#008EB8',gradientName:'Cerulean',      img:'images/diamond_link.png',           isNew:false},
+  {colorId:'color_021',title:'Q-Logic',              provider:'Q-Logic',         c1:'#001520',c2:'#008EB8',gradientName:'Cerulean',      img:'images/q_logic.png',                isNew:false},
+  {colorId:'color_022',title:'Q-Link Jackpot',       provider:'Q-Logic',         c1:'#001900',c2:'#007B00',gradientName:'Digital Green', img:'images/q_link_jackpot.png',         isNew:false},
+  {colorId:'color_023',title:'Red Tiger',            provider:'RTG Jackpot',     c1:'#210902',c2:'#CF2109',gradientName:'Kilamanjaro',   img:'images/red_tiger.png',              isNew:false},
+  {colorId:'color_024',title:'Regal Jackpot',        provider:'Pateplay',        c1:'#451426',c2:'#E7002C',gradientName:'Spanish Red',   img:'images/regal_jackpot.png',          isNew:false},
+  {colorId:'color_025',title:'Bell Link VIP',        provider:'EGT',             c1:'#381875',c2:'#D00041',gradientName:'Carmine',       img:'images/vip_bell_link.png',          isNew:false},
+  {colorId:'color_026',title:'Egypt Quest',          provider:'Amusnet',         c1:'#422918',c2:'#D26D00',gradientName:'Bamboo',        img:'images/egypt_quest.png',            isNew:false},
+  {colorId:'color_027',title:'Fortuna',              provider:'Fortuna',         c1:'#FFDB01',c2:'#FFB301',gradientName:'Yellow',        img:'images/fortuna.png',                isNew:false},
+  {colorId:'color_028',title:'Jackpot Bells',        provider:'Playtech',        c1:'#141436',c2:'#3E71AE',gradientName:'Navy',          img:'images/jackpot_bells.png',          isNew:false},
+  {colorId:'color_029',title:'GO Jackpots',          provider:"Play'n'Go",       c1:'#11152A',c2:'#2E69B1',gradientName:'Mirage',        img:"images/go_jackpots_play'n'go.png",  isNew:false},
+  {colorId:'color_029',title:"Play'n'Go",            provider:"Play'n'Go",       c1:'#11152A',c2:'#2E69B1',gradientName:'Mirage',        img:'images/play_n_go.png',              isNew:false},
+  {colorId:'color_029',title:'Jackpot Adell (VIP)',  provider:'Adell',           c1:'#11152A',c2:'#2E69B1',gradientName:'Mirage',        img:'images/jackpot_adell.png',          isNew:false},
+  {colorId:'color_030',title:'Golden Coins Link',    provider:'Amusnet',         c1:'#53009B',c2:'#A75176',gradientName:'Grape',         img:'images/golden_coins_link.png',      isNew:false},
+  {colorId:'color_031',title:'Cash Connection',      provider:'Greentube',       c1:'#140806',c2:'#741C0B',gradientName:'Burgundy',      img:'images/cash_connection.png',        isNew:false},
+  {colorId:'color_032',title:'E-gaming',             provider:'E-gaming',        c1:'#131425',c2:'#EC1E42',gradientName:'Royal Red',     img:'images/e_gaming.png',               isNew:false},
+  {colorId:'color_033',title:'LOB',                  provider:'LOB',             c1:'#071D1C',c2:'#00C358',gradientName:'Green Juice',   img:'images/lob.png',                    isNew:true},
+];
+
+function getSelected() { return CARDS[parseInt(document.getElementById('cardSelect').value)]; }
+
+function populateSelect() {
+  const sel = document.getElementById('cardSelect');
+  CARDS.forEach((c, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = c.title + ' — ' + c.provider + ' (' + c.colorId + ')';
+    sel.appendChild(o);
+  });
+}
+
+function cardHTML(c) {
+  const imgHtml = c.img
+    ? '<div class="card-img"><img src="' + c.img + '" alt="' + c.title + '"></div>'
+    : '<div class="card-img-placeholder">no image</div>';
+  return '<div class="card-top"><div class="card-provider">' + c.provider + '</div><div class="card-title">' + c.title + '</div></div>' + imgHtml + '<div class="card-cta">Play these games</div>';
+}
+
+function onCardChange() {
+  const c = getSelected();
+  const card = document.getElementById('previewCard');
+  card.style.background = 'linear-gradient(to bottom,' + c.c1 + ',' + c.c2 + ')';
+  card.innerHTML = cardHTML(c);
+  document.getElementById('previewColorId').textContent = c.colorId;
+  document.getElementById('cardInfo').innerHTML =
+    '<div class="gradient-bar" style="background:linear-gradient(to right,' + c.c1 + ',' + c.c2 + ')"></div>'
+    + '<table class="info-table">'
+    + '<tr><td>Colour ID</td><td>' + c.colorId + '</td></tr>'
+    + '<tr><td>Jackpot title</td><td style="font-family:var(--font)">' + c.title + (c.isNew ? ' <span class="badge-new">NEW</span>' : '') + '</td></tr>'
+    + '<tr><td>Provider</td><td style="font-family:var(--font)">' + c.provider + '</td></tr>'
+    + '<tr><td>Gradient name</td><td style="font-family:var(--font)">' + c.gradientName + '</td></tr>'
+    + '<tr><td>Colour A</td><td>' + c.c1 + '</td></tr>'
+    + '<tr><td>Colour B</td><td>' + c.c2 + '</td></tr>'
+    + '<tr><td>CSS</td><td>linear-gradient(' + c.c1 + ', ' + c.c2 + ')</td></tr>'
+    + '</table>';
+}
+
+function renderAllCards() {
+  document.getElementById('allCardsGrid').innerHTML = CARDS.map((c, i) =>
+    '<div class="all-card-wrap" onclick="document.getElementById(\'cardSelect\').value=' + i + ';onCardChange();window.scrollTo(0,0)">'
+    + '<div class="jackpot-card" style="background:linear-gradient(to bottom,' + c.c1 + ',' + c.c2 + ')">' + cardHTML(c) + '</div>'
+    + '<div class="all-card-name">' + c.colorId + ' · ' + c.title + '</div>'
+    + '</div>'
+  ).join('');
+}
+
+function renderPalette() {
+  document.getElementById('paletteBody').innerHTML = CARDS.map(c =>
+    '<tr>'
+    + '<td class="mono-text">' + c.colorId + '</td>'
+    + '<td><div style="width:56px;height:16px;border-radius:4px;background:linear-gradient(to right,' + c.c1 + ',' + c.c2 + ');border:1px solid rgba(255,255,255,0.1)"></div></td>'
+    + '<td><span class="sw" style="background:' + c.c1 + '"></span><span class="mono-text">' + c.c1 + '</span></td>'
+    + '<td><span class="sw" style="background:' + c.c2 + '"></span><span class="mono-text">' + c.c2 + '</span></td>'
+    + '<td>' + c.gradientName + (c.isNew ? ' <span class="badge-new">NEW</span>' : '') + '</td>'
+    + '<td style="color:var(--text2);font-size:11px">' + c.title + ' — ' + c.provider + '</td>'
+    + '</tr>'
+  ).join('');
+}
+
+function setTab(t) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('pane-' + t).classList.add('active');
+  document.getElementById('tab-' + t).classList.add('active');
+  if (t === 'palette') renderPalette();
+}
+
+function exportCSV() {
+  const rows = ['Color ID,Jackpot Title,Provider,Gradient Name,Color A,Color B,CSS'];
+  CARDS.forEach(c => rows.push(c.colorId + ',' + c.title + ',' + c.provider + ',' + c.gradientName + ',' + c.c1 + ',' + c.c2 + ',"linear-gradient(' + c.c1 + ', ' + c.c2 + ')"'));
+  const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'jackpot-palette.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+populateSelect();
+onCardChange();
+renderAllCards();
+</script>
+</body>
+</html>
